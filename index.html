@@ -1,0 +1,63 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Countdown Clock</title>
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#0c0c1d,#1a1a2e);color:#fff;min-height:100vh;padding:30px 20px}
+.ob{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.92);z-index:1000;display:flex;justify-content:center;align-items:center}.ob.hide{display:none}
+.oc{background:#1a1a3e;border-radius:20px;padding:40px;max-width:500px;width:90%;text-align:center;margin:0 auto}
+.oc h2{color:#e84393;font-size:28px;margin-bottom:8px}.oc .sub{color:#888;font-size:14px}
+.stps{margin:25px 0;text-align:left;display:flex;flex-direction:column;gap:18px}
+.st{display:flex;gap:14px;align-items:flex-start}.st .n{width:32px;height:32px;border-radius:50%;background:#e84393;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+.st h4{font-size:14px;margin-bottom:2px}.st p{font-size:12px;color:#888;line-height:1.5}
+.oc button{padding:14px 40px;border:none;border-radius:10px;background:#e84393;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.oc .sk{color:#555;font-size:12px;cursor:pointer;margin-top:12px;display:inline-block}
+.app{display:none;max-width:900px;margin:0 auto}.app.show{display:block}
+h1{text-align:center;margin-bottom:5px}h1 span{background:linear-gradient(90deg,#e84393,#fd79a8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub2{text-align:center;color:#666;margin-bottom:25px;font-size:14px}
+.add-form{display:flex;justify-content:center;gap:8px;margin-bottom:25px;flex-wrap:wrap}
+.add-form input,.add-form button{padding:10px;border:1px solid #333;border-radius:8px;font-size:13px}
+.add-form input{background:#1a1a3e;color:#fff;flex:1;min-width:120px}.add-form input:focus{outline:none;border-color:#e84393}
+.add-form button{background:#e84393;color:#fff;border:none;cursor:pointer;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:15px}
+.card{background:#1a1a3e;border:1px solid #2a2a4e;border-radius:16px;padding:20px;text-align:center;position:relative}
+.card .emoji{font-size:36px;margin-bottom:8px}.card .name{font-size:16px;font-weight:600;margin-bottom:3px}.card .date{font-size:11px;color:#666;margin-bottom:12px}
+.card .countdown{display:flex;justify-content:center;gap:10px;margin-bottom:8px}
+.card .unit{background:#0f0f23;border-radius:10px;padding:10px 12px;min-width:55px}
+.card .unit .val{font-size:22px;font-weight:700;color:#e84393}.card .unit .lbl{font-size:9px;color:#666;margin-top:2px}
+.card .passed{color:#888;font-size:14px;padding:20px}
+.card .del{position:absolute;top:10px;right:12px;cursor:pointer;color:#333;font-size:16px;background:none;border:none}.card .del:hover{color:#ff6b6b}
+</style></head><body>
+<div class="ob" id="ob"><div class="oc">
+<h2>Countdown Clock</h2><p class="sub">Count down to important moments</p>
+<div class="stps">
+<div class="st"><div class="n">1</div><div><h4>Add an Event</h4><p>Type an event name and pick a date. Click Add to create a countdown card.</p></div></div>
+<div class="st"><div class="n">2</div><div><h4>Watch It Tick</h4><p>Each card shows days, hours, minutes, and seconds remaining. It updates every second!</p></div></div>
+<div class="st"><div class="n">3</div><div><h4>Manage Events</h4><p>Add as many events as you want. Click X on a card to remove it.</p></div></div>
+</div>
+<button onclick="start()">Open Clock</button>
+<div class="sk" onclick="start()">Skip</div>
+</div></div>
+<div class="app" id="app">
+<h1><span>Countdown Clock</span></h1><p class="sub2">Track time until your important moments</p>
+<div class="add-form"><input type="text" id="name" placeholder="Event name"><input type="datetime-local" id="date"><button onclick="add()">Add Event</button></div>
+<div class="grid" id="grid"></div></div>
+<script>
+var events=JSON.parse(localStorage.getItem('cc')||'[]');
+var presets=[
+{name:'New Year 2027',date:'2027-01-01T00:00',emoji:'\ud83c\udf89'},
+{name:'Christmas 2026',date:'2026-12-25T00:00',emoji:'\ud83c\udf84'},
+{name:'Valentine\'s Day',date:'2027-02-14T00:00',emoji:'\u2764\ufe0f'}
+];
+function start(){document.getElementById('ob').classList.add('hide');document.getElementById('app').classList.add('show');localStorage.setItem('cc_seen','1');if(!events.length)events=presets.slice();save();render()}
+if(localStorage.getItem('cc_seen')){document.getElementById('ob').classList.add('hide');document.getElementById('app').classList.add('show')}
+function add(){var name=document.getElementById('name').value;var date=document.getElementById('date').value;if(!name||!date)return;
+events.push({name:name,date:date,emoji:'\ud83d\udccc'});document.getElementById('name').value='';document.getElementById('date').value='';save();render()}
+function del(i){events.splice(i,1);save();render()}
+function save(){localStorage.setItem('cc',JSON.stringify(events))}
+function render(){
+var now=Date.now();
+document.getElementById('grid').innerHTML=events.map(function(e,idx){
+var target=new Date(e.date).getTime();var diff=target-now;
+if(diff<=0)return '<div class="card"><button class="del" onclick="del('+idx+')">&times;</button><div class="emoji">'+e.emoji+'</div><div class="name">'+e.name+'</div><div class="date">'+new Date(e.date).toLocaleDateString()+'</div><div class="passed">Event has passed!</div></div>';
+var d=Math.floor(diff/86400000);var h=Math.floor((diff%86400000)/3600000);var m=Math.floor((diff%3600000)/60000);var s=Math.floor((diff%60000)/1000);
+return '<div class="card"><button class="del" onclick="del('+idx+')">&times;</button><div class="emoji">'+e.emoji+'</div><div class="name">'+e.name+'</div><div class="date">'+new Date(e.date).toLocaleDateString()+'</div><div class="countdown"><div class="unit"><div class="val">'+d+'</div><div class="lbl">Days</div></div><div class="unit"><div class="val">'+h+'</div><div class="lbl">Hours</div></div><div class="unit"><div class="val">'+m+'</div><div class="lbl">Min</div></div><div class="unit"><div class="val">'+s+'</div><div class="lbl">Sec</div></div></div></div>'}).join('');
+}
+setInterval(render,1000);render();
+</script></body></html>
